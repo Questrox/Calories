@@ -9,6 +9,12 @@ import { MealPlanDetails } from "../entities/plans";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { ApiClient, FoodDTO, MealPlanDTO, WaterEntryDTO, FoodEntryDTO, authFetch } from "../shared/api";
 import { BASE_URL } from "../../config.local.js";
+import { UserDTO, UpdateCalorieProfileDTO, UpdateCaloriesDictionaries,
+    GenderDTO, ActivityLevelDTO, WeightGoalDTO } from "../shared/api/g";
+
+async function getCurrentUserStub(): Promise<UserDTO | null> {
+  return null;
+}
 
 export default function App() {
   const [activeTab, setActiveTab] = useState<"diary" | "plans" | "profile">("diary");
@@ -26,6 +32,11 @@ export default function App() {
   const [loading, setLoading] = useState(true);
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const apiClient = new ApiClient(BASE_URL, { fetch: authFetch });
+
+  const [user, setUser] = useState<UserDTO | null>(null);
+  const [genders, setGenders] = useState<GenderDTO[]>([]);
+  const [activityLevels, setActivityLevels] = useState<ActivityLevelDTO[]>([]);
+  const [weightGoals, setWeightGoals] = useState<WeightGoalDTO[]>([]);
 
 
   async function initialize() {
@@ -70,6 +81,14 @@ export default function App() {
         else if (type === "dinner") sortedMeals.dinner.push(entry);
       }
       setMeals(sortedMeals);
+
+      const dictionaries = await apiClient.getUpdateCaloriesDictionaries();
+
+      setGenders(dictionaries.genders ?? []);
+      setActivityLevels(dictionaries.activityLevels ?? []);
+      setWeightGoals(dictionaries.weightGoals ?? []);
+      const profileData = await getCurrentUserStub();
+      setUser(profileData);
     } catch {
       setIsAuthenticated(false);
       await AsyncStorage.removeItem("jwt");
@@ -101,6 +120,14 @@ export default function App() {
         );
     }
 
+  async function handleUpdateCalorieProfile(
+    dto: UpdateCalorieProfileDTO
+  ): Promise<void> {
+    const result = await apiClient.updateCaloriesGoal(dto);
+
+    setUser(result);
+  }
+
   function handleViewDiet(diet: MealPlanDTO) {
     setSelectedPlan(diet);
     setActiveTab("plans");
@@ -112,6 +139,7 @@ export default function App() {
           await AsyncStorage.removeItem("jwt");
           await apiClient.logout();
           setActiveTab("diary");
+          setUser(null);
       } catch (error) { console.error(); }
   }
 
@@ -142,6 +170,11 @@ export default function App() {
         {activeTab === "profile" && (
           <ProfilePage
             activeDiet={activeDiet}
+            user={user}
+            genders={genders}
+            activityLevels={activityLevels}
+            weightGoals={weightGoals}
+            onUpdateCalorieProfile={handleUpdateCalorieProfile}
             onViewDiet={handleViewDiet}
             onLogout={handleLogout}
           />

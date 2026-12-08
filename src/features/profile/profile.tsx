@@ -1,18 +1,33 @@
-import React from "react";
+import React, { useState, useEffect } from "react";
 import { View, Text, TouchableOpacity, StyleSheet, ScrollView } from "react-native";
 import { Card, CardContent, CardHeader, CardTitle } from "../../shared/ui/card";
 import { MealPlanDetails } from "../../entities/plans";
 import { ChevronRight } from "lucide-react-native";
 import { MealPlanDTO, MealPlanDayDTO } from "../../shared/api/g";
+import { UserDTO, UpdateCalorieProfileDTO, GenderDTO, ActivityLevelDTO, WeightGoalDTO } from "../../shared/api/g";
+import { CalorieCalculatorDialog } from "."
 
 
 interface ProfileProps {
   activeDiet: MealPlanDTO | null;
+  user: UserDTO | null;
+  genders: GenderDTO[];
+  activityLevels: ActivityLevelDTO[];
+  weightGoals: WeightGoalDTO[];
+  onUpdateCalorieProfile: (dto: UpdateCalorieProfileDTO) => Promise<void>;
   onViewDiet: (diet: MealPlanDTO) => void;
   onLogout: () => void;
 }
 
-export function Profile({ activeDiet, onViewDiet, onLogout }: ProfileProps) {
+export function Profile({ activeDiet, user, genders, activityLevels, weightGoals,
+    onUpdateCalorieProfile, onViewDiet, onLogout, }: ProfileProps) {
+  const [calcDialogOpen, setCalcDialogOpen] = useState(false);
+  const handleRecalculate = async (
+    dto: UpdateCalorieProfileDTO
+  ) => {
+    await onUpdateCalorieProfile(dto);
+  };
+
   const today = new Date().getDay();
   const dayOfWeek = today === 0 ? 7 : today;
   const todayMenu = activeDiet?.mealPlanDay!.find((menu) => menu.day === dayOfWeek);
@@ -23,6 +38,56 @@ export function Profile({ activeDiet, onViewDiet, onLogout }: ProfileProps) {
         <Text style={styles.title}>Профиль</Text>
         <Text style={styles.subtitle}>Ваш план питания и настройки</Text>
       </View>
+
+      <View style={styles.card}>
+        <Text style={styles.cardTitle}>
+          Норма калорий
+        </Text>
+
+        {user?.calorieGoal != null ? (
+          <View style={styles.calorieBox}>
+            <Text style={styles.calorieValue}>
+              {user.calorieGoal}
+            </Text>
+
+            <Text style={styles.calorieUnit}>
+              ккал/день
+            </Text>
+          </View>
+        ) : (
+          <View style={styles.noCalorieBox}>
+            <Text style={styles.noCalorieText}>
+              Норма не рассчитана
+            </Text>
+
+            <Text style={styles.noCalorieHint}>
+              Нажмите кнопку ниже, чтобы рассчитать
+              суточную норму калорий
+            </Text>
+          </View>
+        )}
+
+        <TouchableOpacity
+          style={styles.recalculateButton}
+          onPress={() => setCalcDialogOpen(true)}
+        >
+          <Text style={styles.recalculateText}>
+            {user?.calorieGoal != null
+              ? "Пересчитать"
+              : "Рассчитать норму"}
+          </Text>
+        </TouchableOpacity>
+      </View>
+
+      <CalorieCalculatorDialog
+        visible={calcDialogOpen}
+        user={user}
+        genders={genders}
+        activityLevels={activityLevels}
+        weightGoals={weightGoals}
+        onClose={() => setCalcDialogOpen(false)}
+        onSave={handleRecalculate}
+      />
 
       {activeDiet ? (
         <>
@@ -240,5 +305,58 @@ const styles = StyleSheet.create({
     fontWeight: "600",
     fontSize: 16,
   },
+  calorieBox: {
+    backgroundColor: "#111827",
+    borderRadius: 12,
+    padding: 20,
+    alignItems: "center",
+    marginBottom: 12,
+  },
 
+  calorieValue: {
+    color: "#fff",
+    fontSize: 36,
+    fontWeight: "700",
+  },
+
+  calorieUnit: {
+    color: "#9CA3AF",
+    fontSize: 12,
+  },
+
+  noCalorieBox: {
+    backgroundColor: "#111827",
+    borderRadius: 12,
+    padding: 20,
+    alignItems: "center",
+    marginBottom: 12,
+    borderWidth: 1,
+    borderColor: "#374151",
+    borderStyle: "dashed",
+  },
+
+  noCalorieText: {
+    color: "#9CA3AF",
+    fontSize: 14,
+  },
+
+  noCalorieHint: {
+    color: "#6B7280",
+    fontSize: 12,
+    textAlign: "center",
+    marginTop: 6,
+  },
+
+  recalculateButton: {
+    backgroundColor: "#374151",
+    borderRadius: 8,
+    padding: 12,
+    alignItems: "center",
+  },
+
+  recalculateText: {
+    color: "#E5E7EB",
+    fontSize: 14,
+    fontWeight: "500",
+  },
 });

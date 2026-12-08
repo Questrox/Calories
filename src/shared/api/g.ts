@@ -13,7 +13,7 @@ export class ApiClient {
     protected jsonParseReviver: ((key: string, value: any) => any) | undefined = undefined;
 
     constructor(baseUrl?: string, http?: { fetch(url: RequestInfo, init?: RequestInit): Promise<Response> }) {
-        this.http = http ?? { fetch };
+        this.http = http ? http : window as any;
         this.baseUrl = baseUrl ?? "";
     }
 
@@ -165,6 +165,48 @@ export class ApiClient {
             });
         }
         return Promise.resolve<ValidateResult>(null as any);
+    }
+
+    /**
+     * @param body (optional) 
+     * @return OK
+     */
+    updateCaloriesGoal(body: UpdateCalorieProfileDTO | undefined): Promise<UserDTO> {
+        let url_ = this.baseUrl + "/api/Account/UpdateCaloriesGoal";
+        url_ = url_.replace(/[?&]$/, "");
+
+        const content_ = JSON.stringify(body);
+
+        let options_: RequestInit = {
+            body: content_,
+            method: "PUT",
+            headers: {
+                "Content-Type": "application/json",
+                "Accept": "application/json"
+            }
+        };
+
+        return this.http.fetch(url_, options_).then((_response: Response) => {
+            return this.processUpdateCaloriesGoal(_response);
+        });
+    }
+
+    protected processUpdateCaloriesGoal(response: Response): Promise<UserDTO> {
+        const status = response.status;
+        let _headers: any = {}; if (response.headers && response.headers.forEach) { response.headers.forEach((v: any, k: any) => _headers[k] = v); };
+        if (status === 200) {
+            return response.text().then((_responseText) => {
+            let result200: any = null;
+            let resultData200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result200 = UserDTO.fromJS(resultData200);
+            return result200;
+            });
+        } else if (status !== 200 && status !== 204) {
+            return response.text().then((_responseText) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            });
+        }
+        return Promise.resolve<UserDTO>(null as any);
     }
 
     /**
@@ -510,6 +552,175 @@ export class ApiClient {
     /**
      * @return OK
      */
+    getUpdateCaloriesDictionaries(): Promise<UpdateCaloriesDictionaries> {
+        let url_ = this.baseUrl + "/api/Dictionaries/GetUpdateCaloriesDictionaries";
+        url_ = url_.replace(/[?&]$/, "");
+
+        let options_: RequestInit = {
+            method: "GET",
+            headers: {
+                "Accept": "application/json"
+            }
+        };
+
+        return this.http.fetch(url_, options_).then((_response: Response) => {
+            return this.processGetUpdateCaloriesDictionaries(_response);
+        });
+    }
+
+    protected processGetUpdateCaloriesDictionaries(response: Response): Promise<UpdateCaloriesDictionaries> {
+        const status = response.status;
+        let _headers: any = {}; if (response.headers && response.headers.forEach) { response.headers.forEach((v: any, k: any) => _headers[k] = v); };
+        if (status === 200) {
+            return response.text().then((_responseText) => {
+            let result200: any = null;
+            let resultData200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result200 = UpdateCaloriesDictionaries.fromJS(resultData200);
+            return result200;
+            });
+        } else if (status !== 200 && status !== 204) {
+            return response.text().then((_responseText) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            });
+        }
+        return Promise.resolve<UpdateCaloriesDictionaries>(null as any);
+    }
+
+    /**
+     * @return OK
+     */
+    getGenders(): Promise<GenderDTO[]> {
+        let url_ = this.baseUrl + "/api/Dictionaries/GetGenders";
+        url_ = url_.replace(/[?&]$/, "");
+
+        let options_: RequestInit = {
+            method: "GET",
+            headers: {
+                "Accept": "application/json"
+            }
+        };
+
+        return this.http.fetch(url_, options_).then((_response: Response) => {
+            return this.processGetGenders(_response);
+        });
+    }
+
+    protected processGetGenders(response: Response): Promise<GenderDTO[]> {
+        const status = response.status;
+        let _headers: any = {}; if (response.headers && response.headers.forEach) { response.headers.forEach((v: any, k: any) => _headers[k] = v); };
+        if (status === 200) {
+            return response.text().then((_responseText) => {
+            let result200: any = null;
+            let resultData200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            if (Array.isArray(resultData200)) {
+                result200 = [] as any;
+                for (let item of resultData200)
+                    result200!.push(GenderDTO.fromJS(item));
+            }
+            else {
+                result200 = null as any;
+            }
+            return result200;
+            });
+        } else if (status !== 200 && status !== 204) {
+            return response.text().then((_responseText) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            });
+        }
+        return Promise.resolve<GenderDTO[]>(null as any);
+    }
+
+    /**
+     * @return OK
+     */
+    getActivityLevels(): Promise<ActivityLevelDTO[]> {
+        let url_ = this.baseUrl + "/api/Dictionaries/GetActivityLevels";
+        url_ = url_.replace(/[?&]$/, "");
+
+        let options_: RequestInit = {
+            method: "GET",
+            headers: {
+                "Accept": "application/json"
+            }
+        };
+
+        return this.http.fetch(url_, options_).then((_response: Response) => {
+            return this.processGetActivityLevels(_response);
+        });
+    }
+
+    protected processGetActivityLevels(response: Response): Promise<ActivityLevelDTO[]> {
+        const status = response.status;
+        let _headers: any = {}; if (response.headers && response.headers.forEach) { response.headers.forEach((v: any, k: any) => _headers[k] = v); };
+        if (status === 200) {
+            return response.text().then((_responseText) => {
+            let result200: any = null;
+            let resultData200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            if (Array.isArray(resultData200)) {
+                result200 = [] as any;
+                for (let item of resultData200)
+                    result200!.push(ActivityLevelDTO.fromJS(item));
+            }
+            else {
+                result200 = null as any;
+            }
+            return result200;
+            });
+        } else if (status !== 200 && status !== 204) {
+            return response.text().then((_responseText) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            });
+        }
+        return Promise.resolve<ActivityLevelDTO[]>(null as any);
+    }
+
+    /**
+     * @return OK
+     */
+    getWeightGoals(): Promise<WeightGoalDTO[]> {
+        let url_ = this.baseUrl + "/api/Dictionaries/GetWeightGoals";
+        url_ = url_.replace(/[?&]$/, "");
+
+        let options_: RequestInit = {
+            method: "GET",
+            headers: {
+                "Accept": "application/json"
+            }
+        };
+
+        return this.http.fetch(url_, options_).then((_response: Response) => {
+            return this.processGetWeightGoals(_response);
+        });
+    }
+
+    protected processGetWeightGoals(response: Response): Promise<WeightGoalDTO[]> {
+        const status = response.status;
+        let _headers: any = {}; if (response.headers && response.headers.forEach) { response.headers.forEach((v: any, k: any) => _headers[k] = v); };
+        if (status === 200) {
+            return response.text().then((_responseText) => {
+            let result200: any = null;
+            let resultData200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            if (Array.isArray(resultData200)) {
+                result200 = [] as any;
+                for (let item of resultData200)
+                    result200!.push(WeightGoalDTO.fromJS(item));
+            }
+            else {
+                result200 = null as any;
+            }
+            return result200;
+            });
+        } else if (status !== 200 && status !== 204) {
+            return response.text().then((_responseText) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            });
+        }
+        return Promise.resolve<WeightGoalDTO[]>(null as any);
+    }
+
+    /**
+     * @return OK
+     */
     getMealPlans(): Promise<MealPlanDTO[]> {
         let url_ = this.baseUrl + "/api/Plans/GetMealPlans";
         url_ = url_.replace(/[?&]$/, "");
@@ -627,6 +838,46 @@ export class ApiClient {
         }
         return Promise.resolve<UserDTO>(null as any);
     }
+}
+
+export class ActivityLevelDTO implements IActivityLevelDTO {
+    id?: number;
+    name?: string | undefined;
+
+    constructor(data?: IActivityLevelDTO) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (this as any)[property] = (data as any)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            this.id = _data["id"];
+            this.name = _data["name"];
+        }
+    }
+
+    static fromJS(data: any): ActivityLevelDTO {
+        data = typeof data === 'object' ? data : {};
+        let result = new ActivityLevelDTO();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        data["id"] = this.id;
+        data["name"] = this.name;
+        return data;
+    }
+}
+
+export interface IActivityLevelDTO {
+    id?: number;
+    name?: string | undefined;
 }
 
 export class CreateFoodDTO implements ICreateFoodDTO {
@@ -907,6 +1158,46 @@ export interface IFoodEntryDTO {
     userId?: string | undefined;
     food?: FoodDTO;
     mealType?: MealType;
+}
+
+export class GenderDTO implements IGenderDTO {
+    id?: number;
+    name?: string | undefined;
+
+    constructor(data?: IGenderDTO) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (this as any)[property] = (data as any)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            this.id = _data["id"];
+            this.name = _data["name"];
+        }
+    }
+
+    static fromJS(data: any): GenderDTO {
+        data = typeof data === 'object' ? data : {};
+        let result = new GenderDTO();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        data["id"] = this.id;
+        data["name"] = this.name;
+        return data;
+    }
+}
+
+export interface IGenderDTO {
+    id?: number;
+    name?: string | undefined;
 }
 
 export class LoginModel implements ILoginModel {
@@ -1237,12 +1528,146 @@ export interface IRegisterModel {
     password?: string | undefined;
 }
 
+export class UpdateCalorieProfileDTO implements IUpdateCalorieProfileDTO {
+    birthDate?: Date;
+    height?: number;
+    weight?: number;
+    weightGoalId?: number;
+    activityLevelId?: number;
+    genderId?: number;
+
+    constructor(data?: IUpdateCalorieProfileDTO) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (this as any)[property] = (data as any)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            this.birthDate = _data["birthDate"] ? new Date(_data["birthDate"].toString()) : undefined as any;
+            this.height = _data["height"];
+            this.weight = _data["weight"];
+            this.weightGoalId = _data["weightGoalId"];
+            this.activityLevelId = _data["activityLevelId"];
+            this.genderId = _data["genderId"];
+        }
+    }
+
+    static fromJS(data: any): UpdateCalorieProfileDTO {
+        data = typeof data === 'object' ? data : {};
+        let result = new UpdateCalorieProfileDTO();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        data["birthDate"] = this.birthDate ? this.birthDate.toISOString() : undefined as any;
+        data["height"] = this.height;
+        data["weight"] = this.weight;
+        data["weightGoalId"] = this.weightGoalId;
+        data["activityLevelId"] = this.activityLevelId;
+        data["genderId"] = this.genderId;
+        return data;
+    }
+}
+
+export interface IUpdateCalorieProfileDTO {
+    birthDate?: Date;
+    height?: number;
+    weight?: number;
+    weightGoalId?: number;
+    activityLevelId?: number;
+    genderId?: number;
+}
+
+export class UpdateCaloriesDictionaries implements IUpdateCaloriesDictionaries {
+    genders?: GenderDTO[] | undefined;
+    activityLevels?: ActivityLevelDTO[] | undefined;
+    weightGoals?: WeightGoalDTO[] | undefined;
+
+    constructor(data?: IUpdateCaloriesDictionaries) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (this as any)[property] = (data as any)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            if (Array.isArray(_data["genders"])) {
+                this.genders = [] as any;
+                for (let item of _data["genders"])
+                    this.genders!.push(GenderDTO.fromJS(item));
+            }
+            if (Array.isArray(_data["activityLevels"])) {
+                this.activityLevels = [] as any;
+                for (let item of _data["activityLevels"])
+                    this.activityLevels!.push(ActivityLevelDTO.fromJS(item));
+            }
+            if (Array.isArray(_data["weightGoals"])) {
+                this.weightGoals = [] as any;
+                for (let item of _data["weightGoals"])
+                    this.weightGoals!.push(WeightGoalDTO.fromJS(item));
+            }
+        }
+    }
+
+    static fromJS(data: any): UpdateCaloriesDictionaries {
+        data = typeof data === 'object' ? data : {};
+        let result = new UpdateCaloriesDictionaries();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        if (Array.isArray(this.genders)) {
+            data["genders"] = [];
+            for (let item of this.genders)
+                data["genders"].push(item ? item.toJSON() : undefined as any);
+        }
+        if (Array.isArray(this.activityLevels)) {
+            data["activityLevels"] = [];
+            for (let item of this.activityLevels)
+                data["activityLevels"].push(item ? item.toJSON() : undefined as any);
+        }
+        if (Array.isArray(this.weightGoals)) {
+            data["weightGoals"] = [];
+            for (let item of this.weightGoals)
+                data["weightGoals"].push(item ? item.toJSON() : undefined as any);
+        }
+        return data;
+    }
+}
+
+export interface IUpdateCaloriesDictionaries {
+    genders?: GenderDTO[] | undefined;
+    activityLevels?: ActivityLevelDTO[] | undefined;
+    weightGoals?: WeightGoalDTO[] | undefined;
+}
+
 export class UserDTO implements IUserDTO {
     id?: string | undefined;
     fullName?: string | undefined;
     mealPlanStart?: Date;
     mealPlanId?: number | undefined;
     mealPlan?: MealPlanDTO;
+    birthDate?: Date | undefined;
+    height?: number | undefined;
+    weight?: number | undefined;
+    weightGoalId?: number | undefined;
+    weightGoal?: WeightGoalDTO;
+    activityLevelId?: number | undefined;
+    activityLevel?: ActivityLevelDTO;
+    genderId?: number | undefined;
+    gender?: GenderDTO;
+    calorieGoal?: number | undefined;
     food?: FoodDTO[] | undefined;
     foodEntry?: FoodEntryDTO[] | undefined;
     waterEntry?: WaterEntryDTO[] | undefined;
@@ -1263,6 +1688,16 @@ export class UserDTO implements IUserDTO {
             this.mealPlanStart = _data["mealPlanStart"] ? new Date(_data["mealPlanStart"].toString()) : undefined as any;
             this.mealPlanId = _data["mealPlanId"];
             this.mealPlan = _data["mealPlan"] ? MealPlanDTO.fromJS(_data["mealPlan"]) : undefined as any;
+            this.birthDate = _data["birthDate"] ? new Date(_data["birthDate"].toString()) : undefined as any;
+            this.height = _data["height"];
+            this.weight = _data["weight"];
+            this.weightGoalId = _data["weightGoalId"];
+            this.weightGoal = _data["weightGoal"] ? WeightGoalDTO.fromJS(_data["weightGoal"]) : undefined as any;
+            this.activityLevelId = _data["activityLevelId"];
+            this.activityLevel = _data["activityLevel"] ? ActivityLevelDTO.fromJS(_data["activityLevel"]) : undefined as any;
+            this.genderId = _data["genderId"];
+            this.gender = _data["gender"] ? GenderDTO.fromJS(_data["gender"]) : undefined as any;
+            this.calorieGoal = _data["calorieGoal"];
             if (Array.isArray(_data["food"])) {
                 this.food = [] as any;
                 for (let item of _data["food"])
@@ -1295,6 +1730,16 @@ export class UserDTO implements IUserDTO {
         data["mealPlanStart"] = this.mealPlanStart ? this.mealPlanStart.toISOString() : undefined as any;
         data["mealPlanId"] = this.mealPlanId;
         data["mealPlan"] = this.mealPlan ? this.mealPlan.toJSON() : undefined as any;
+        data["birthDate"] = this.birthDate ? this.birthDate.toISOString() : undefined as any;
+        data["height"] = this.height;
+        data["weight"] = this.weight;
+        data["weightGoalId"] = this.weightGoalId;
+        data["weightGoal"] = this.weightGoal ? this.weightGoal.toJSON() : undefined as any;
+        data["activityLevelId"] = this.activityLevelId;
+        data["activityLevel"] = this.activityLevel ? this.activityLevel.toJSON() : undefined as any;
+        data["genderId"] = this.genderId;
+        data["gender"] = this.gender ? this.gender.toJSON() : undefined as any;
+        data["calorieGoal"] = this.calorieGoal;
         if (Array.isArray(this.food)) {
             data["food"] = [];
             for (let item of this.food)
@@ -1320,6 +1765,16 @@ export interface IUserDTO {
     mealPlanStart?: Date;
     mealPlanId?: number | undefined;
     mealPlan?: MealPlanDTO;
+    birthDate?: Date | undefined;
+    height?: number | undefined;
+    weight?: number | undefined;
+    weightGoalId?: number | undefined;
+    weightGoal?: WeightGoalDTO;
+    activityLevelId?: number | undefined;
+    activityLevel?: ActivityLevelDTO;
+    genderId?: number | undefined;
+    gender?: GenderDTO;
+    calorieGoal?: number | undefined;
     food?: FoodDTO[] | undefined;
     foodEntry?: FoodEntryDTO[] | undefined;
     waterEntry?: WaterEntryDTO[] | undefined;
@@ -1415,6 +1870,46 @@ export interface IWaterEntryDTO {
     date?: Date;
     amount?: number;
     userId?: string | undefined;
+}
+
+export class WeightGoalDTO implements IWeightGoalDTO {
+    id?: number;
+    name?: string | undefined;
+
+    constructor(data?: IWeightGoalDTO) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (this as any)[property] = (data as any)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            this.id = _data["id"];
+            this.name = _data["name"];
+        }
+    }
+
+    static fromJS(data: any): WeightGoalDTO {
+        data = typeof data === 'object' ? data : {};
+        let result = new WeightGoalDTO();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        data["id"] = this.id;
+        data["name"] = this.name;
+        return data;
+    }
+}
+
+export interface IWeightGoalDTO {
+    id?: number;
+    name?: string | undefined;
 }
 
 export class ApiException extends Error {
