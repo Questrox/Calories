@@ -87,7 +87,7 @@ export default function App() {
       setGenders(dictionaries.genders ?? []);
       setActivityLevels(dictionaries.activityLevels ?? []);
       setWeightGoals(dictionaries.weightGoals ?? []);
-      const profileData = await getCurrentUserStub();
+      const profileData = await apiClient.getCurrentUser();
       setUser(profileData);
     } catch {
       setIsAuthenticated(false);
