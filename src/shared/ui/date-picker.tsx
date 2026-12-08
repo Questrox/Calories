@@ -62,11 +62,7 @@ export default function DatePickerSimple({ date, onChange }: any) {
         </TouchableOpacity>
       {/* Календарь */}
       {open && (
-<<<<<<< HEAD
         <View style={styles.calendarWrapper}>
-=======
-        <View style={{ marginBottom: 16 }}>
->>>>>>> 9f49f2f (Календарь)
           <Calendar
             onDayPress={(day) => {
               onChange(new Date(day.dateString));
@@ -110,14 +106,16 @@ const styles = StyleSheet.create({
     alignItems: "center",
     marginBottom: 16,
   },
-<<<<<<< HEAD
   calendarWrapper: {
     borderRadius: 12,
     overflow: "hidden",
     marginBottom: 16,
   },
-=======
->>>>>>> 9f49f2f (Календарь)
+  calendarWrapper: {
+    borderRadius: 12,
+    overflow: "hidden",
+    marginBottom: 16,
+  },
   buttonText: { color: '#FFFFFF' },
   dateText: { color: '#FFFFFF', fontSize: 16, flex: 1, textAlign: 'center' },
   calendarToggleText: { color: '#FFFFFF' },

@@ -14,17 +14,10 @@ interface MealSectionProps {
 }
 
 export default function MealSection({ title, items, onAdd, onDelete, showCalories = true }: MealSectionProps) {
-<<<<<<< HEAD
   const totalCalories = items.reduce((sum, item) => sum + item.food!.calories! * item.weight! / 100, 0);
   const totalProtein = items.reduce((sum, item) => sum + item.food!.protein! * item.weight! / 100, 0);
   const totalFat = items.reduce((sum, item) => sum + item.food!.fat! * item.weight! / 100, 0);
   const totalCarbs = items.reduce((sum, item) => sum + item.food!.carbs! * item.weight! / 100, 0);
-=======
-  const totalCalories = items.reduce((sum, item) => sum + item.food!.calories! * item.weight / 100, 0);
-  const totalProtein = items.reduce((sum, item) => sum + item.food!.protein! * item.weight / 100, 0);
-  const totalFat = items.reduce((sum, item) => sum + item.food!.fat! * item.weight / 100, 0);
-  const totalCarbs = items.reduce((sum, item) => sum + item.food!.carbs! * item.weight / 100, 0);
->>>>>>> 17e4651 (Распознавание еды по фото, исправления в расчете калорий, исправил ошибку с VirtualizedLists)
 
   return (
     <View style={styles.card}>
