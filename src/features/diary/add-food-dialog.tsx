@@ -39,7 +39,7 @@ export function AddFoodDialog({ open, onClose, onAddFoodEntry, mealTitle, foods,
   const [view, setView] = useState<"search" | "add-weight" | "add-new">("search");
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedProduct, setSelectedProduct] = useState<FoodDTO | null>(null);
-  const [weight, setWeight] = useState("");
+  const [weight, setWeight] = useState("100");
   const [loading, setLoading] = useState<boolean>(false);
 
 
@@ -72,32 +72,47 @@ export function AddFoodDialog({ open, onClose, onAddFoodEntry, mealTitle, foods,
     if (!imageBase64) return;
 
     try {
-      setLoading(true);
+        setLoading(true);
 
-      const recognition = await recognizeFood(imageBase64);
-      if (!recognition || !recognition.length) return;
+        const recognition = await recognizeFood(imageBase64);
+        console.log("Recognition: ", recognition);
 
-      const label = recognition[0].label;
-      if (!label) return;
+        if (!recognition || typeof recognition !== "object" || Object.keys(recognition).length === 0) {
+          console.warn("Пустой ответ от сервера");
+          return;
+        }
 
-      const matchedProduct = foods.find(
-        (f) => f.engName?.toLowerCase() === label.toLowerCase()
-      );
+        // Преобразуем объект {steak: 0.765, ...} в массив [[ "steak", 0.765 ], ...]
+        // и сортируем по убыванию вероятности
+        const sortedPredictions = Object.entries(recognition as Record<string, number>)
+          .sort(([, scoreA], [, scoreB]) => scoreB - scoreA);
 
-      if (matchedProduct) {
-        handleProductSelect(matchedProduct);
+        const [label, score] = sortedPredictions[0];
+        console.log("Label: ", label, "Score: ", score);
+
+        const matchedProduct = foods.find(
+          (f) => f.engName?.toLowerCase() === label.toLowerCase()
+        );
+        console.log("Matched Product: ", matchedProduct);
+
+        if (matchedProduct) {
+          handleProductSelect(matchedProduct);
+        } else {
+          console.warn("Продукт не найден в базе:", label);
+        }
+
+      } catch (error) {
+        console.error(error);
+      } finally {
+        setLoading(false);
       }
-
-    } catch (error) { console.error(error); }
-    finally {
-      setLoading(false);
-    }
-  };
+    };
 
 
   const handleProductSelect = (product: FoodDTO) => {
     setSelectedProduct(product);
     setView("add-weight");
+    setWeight("100");
   };
 
   const handleAddWithWeight = () => {
@@ -250,11 +265,15 @@ export function AddFoodDialog({ open, onClose, onAddFoodEntry, mealTitle, foods,
                   <Text style={styles.label}>Вес (г)</Text>
                   <TextInput
                     value={weight}
-                    onChangeText={setWeight}
-                    placeholder="100"
-                    keyboardType="numeric"
-                    style={styles.input}
-                    placeholderTextColor="#9CA3AF"
+                    onChangeText={(text) => {
+                        // Оставляем только цифры
+                        const numericValue = text.replace(/[^0-9]/g, "");
+                        setWeight(numericValue);
+                      }}
+                      placeholder="100"
+                      keyboardType="numeric"
+                      style={styles.input}
+                      placeholderTextColor="#9CA3AF"
                   />
 
                   {previewNutrients && (

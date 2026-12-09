@@ -1,51 +1,46 @@
-import { API_TOKEN, MODEL_ID } from "../../../config.local";
+const SERVER_URL = "http://10.0.2.2:8000/classify";
 
-/**
- * Отправляет изображение на Hugging Face и возвращает распознанные продукты.
- * Таймаут по умолчанию — 5 секунд.
- */
-export async function recognizeFood(imageBase64: string, timeout = 5000) {
+export async function recognizeFood(imageBase64: string, timeout = 10000) {
   try {
-    console.log("Отправляю запрос к Hugging Face...");
+    console.log("Отправляю запрос к локальному серверу...");
 
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), timeout);
 
-    const response = await fetch(`https://router.huggingface.co/hf-inference/models/${MODEL_ID}`, {
+    const dataUri = imageBase64.startsWith("data:")
+      ? imageBase64
+      : `data:image/jpeg;base64,${imageBase64}`;
+
+    const formData = new FormData();
+    formData.append("file", {
+      uri: dataUri,
+      name: "food.jpg",
+      type: "image/jpeg",
+    } as any);
+
+    const response = await fetch(SERVER_URL, {
       method: "POST",
-      headers: {
-        Authorization: `Bearer ${API_TOKEN}`,
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        inputs: `data:image/jpeg;base64,${imageBase64}`,
-        // options: { wait_for_model: true }
-      }),
+      body: formData,
       signal: controller.signal,
     });
 
     clearTimeout(timer);
 
-    console.log("Фото отправлено, HTTP статус:", response.status);
+    console.log("HTTP статус:", response.status);
 
     const text = await response.text();
-    console.log("Ответ Hugging Face (raw):", text);
+    console.log("Ответ сервера (raw):", text);
 
     if (!response.ok) {
-      // проверяем, вернулась ли ошибка из-за модели
-      if (text.includes("Model not ready")) {
-        console.warn("Модель ещё не готова, попробуйте позже.");
-        return [];
-      }
-      throw new Error(`Inference request failed: ${response.statusText}`);
+      throw new Error(`Request failed: ${response.status} ${response.statusText}`);
     }
 
     const result = JSON.parse(text);
-    console.log("Распознанное блюдо:", result);
+    console.log("Распознанные блюда:", result);
     return result;
   } catch (err: any) {
     if (err.name === "AbortError") {
-      console.warn("Запрос к Hugging Face превысил время ожидания");
+      console.warn("Запрос к серверу превысил время ожидания");
     } else {
       console.error("Ошибка:", err);
     }
