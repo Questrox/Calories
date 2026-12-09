@@ -152,8 +152,9 @@ export default function App() {
             setMeals={setMeals}
             waterEntries={waterEntries}
             setWaterEntries={setWaterEntries}
-            foods = {foods}
-            setFoods = {setFoods}
+            foods={foods}
+            setFoods={setFoods}
+            user={user}
           />
         )}
 

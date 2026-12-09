@@ -6,7 +6,8 @@ import { AddFoodDialog } from "../features/diary/add-food-dialog";
 import { AddWaterDialog } from "../features/diary/add-water-dialog";
 import DatePickerSimple from "../shared/ui/date-picker";
 import { FoodItem, MealData, WaterEntry } from "../entities/food";
-import { ApiClient, FoodDTO, WaterEntryDTO, CreateWaterEntryDTO, FoodEntryDTO, CreateFoodEntryDTO } from "../shared/api/g";
+import { ApiClient, FoodDTO, WaterEntryDTO, CreateWaterEntryDTO, FoodEntryDTO,
+    CreateFoodEntryDTO, UserDTO } from "../shared/api/g";
 import { authFetch } from "../shared/api/authFetch";
 import { BASE_URL } from "../../config.local.js";
 
@@ -19,9 +20,11 @@ interface DiaryPageProps {
   setWaterEntries: React.Dispatch<React.SetStateAction<WaterEntryDTO[]>>;
   foods: FoodDTO[];
   setFoods : React.Dispatch<React.SetStateAction<FoodDTO[]>>;
+  user: UserDTO | null;
 }
 
-export function DiaryPage({ meals, setMeals, waterEntries, setWaterEntries, foods, setFoods }: DiaryPageProps) {
+export function DiaryPage({ meals, setMeals, waterEntries, setWaterEntries, foods,
+    setFoods, user }: DiaryPageProps) {
   const [selectedDate, setSelectedDate] = useState(new Date());
   const [dialogOpen, setDialogOpen] = useState(false);
   const [waterDialogOpen, setWaterDialogOpen] = useState(false);
@@ -128,7 +131,7 @@ export function DiaryPage({ meals, setMeals, waterEntries, setWaterEntries, food
 
       <View style={styles.summaryBox}>
         <Text style={styles.summaryTitle}>Употреблено за день</Text>
-        <Text style={styles.calories}>{totalCalories} ккал</Text>
+        <Text style={styles.calories}>{totalCalories}{user.calorieGoal ? ` / ${user.calorieGoal}` : ""} ккал</Text>
 
         {totalCalories > 0 && (
           <View style={styles.macroRow}>
